@@ -11,3 +11,7 @@ drop policy if exists "modifier sa progression" on public.progress;
 create policy "lire sa progression" on public.progress for select using (auth.uid() = user_id);
 create policy "creer sa progression" on public.progress for insert with check (auth.uid() = user_id);
 create policy "modifier sa progression" on public.progress for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+-- Accès à la table pour les comptes connectés uniquement (les règles ci-dessus limitent chacun à sa ligne)
+grant usage on schema public to authenticated;
+grant select, insert, update on public.progress to authenticated;
+revoke all on public.progress from anon;

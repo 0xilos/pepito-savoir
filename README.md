@@ -21,7 +21,7 @@ Format d'un savoir : `["code_theme","chiffre-choc","Titre","Texte","Détail",["Q
 
 ## Comptes et sauvegarde de la progression
 Les comptes utilisent Supabase (gratuit). Une seule fois :
-1. Crée un projet sur https://supabase.com.
+1. Crée un projet sur https://supabase.com. (déjà fait : projet `pepito-savoir`, réf. pgsacncckfngyezadqsb)
 2. SQL Editor → colle le contenu de `supabase.sql` → Run.
 3. Authentication → Sign In / Providers → Email : désactive « Confirm email » (plus simple sur mobile).
 4. Project Settings → API : copie la Project URL et la clé `anon` public dans `www/config.js`, puis pousse.
