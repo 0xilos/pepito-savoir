@@ -7,6 +7,9 @@ Appli Android façon fil vertical : un nouveau savoir à chaque swipe (culture G
 - `.github/workflows/build-apk.yml` : compile l'APK automatiquement sur GitHub
 
 ## Récupérer l'APK
+Le plus simple : https://github.com/0xilos/pepito-savoir/releases/latest → `PepitoSavoir.apk`.
+
+Sinon :
 1. Pousse ce dossier dans un dépôt GitHub (branche `main`).
 2. Onglet **Actions** → « Construire l'APK Pépito Savoir » → attends la coche verte.
 3. En bas de la page du build, télécharge **PepitoSavoir-apk** (un zip qui contient `PepitoSavoir.apk`).
