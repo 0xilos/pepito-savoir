@@ -1,10 +1,17 @@
 name: Construire l'APK Pépito Savoir
+
+# Chaque push sur main compile une nouvelle version signée et la publie en Release.
+# Le numéro de version monte tout seul (1.0.<numéro du build>), donc Obtainium et Android
+# acceptent la mise à jour par-dessus l'ancienne.
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,16 +28,27 @@ jobs:
         run: npm ci
       - name: Copier l'appli web dans Android
         run: npx cap sync android
-      - name: Compiler l'APK
+      - name: Compiler et signer l'APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYPASS: ${{ secrets.KEYPASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYPASS" ]; then
+            echo "::error::Ajoute les secrets KEYSTORE_B64 et KEYPASS (Settings > Secrets and variables > Actions), puis relance ce build."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/cle.jks"
+          export KEYSTORE="$RUNNER_TEMP/cle.jks"
+          chmod +x gradlew
+          ./gradlew assembleRelease -PversionCode=$((100 + ${{ github.run_number }})) -PversionName=1.0.${{ github.run_number }}
+          rm -f "$KEYSTORE"
       - name: Renommer l'APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk PepitoSavoir.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: PepitoSavoir-apk
-          path: PepitoSavoir.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk PepitoSavoir.apk
       - name: Publier la release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v1.0.${{ github.run_number }}" PepitoSavoir.apk --title "Pépito Savoir 1.0.${{ github.run_number }}" --notes "Ouvre PepitoSavoir.apk sur ton téléphone pour l'installer." --latest
+        run: |
+          NOTES=$(git log -1 --format=%s)
+          gh release create "v1.0.${{ github.run_number }}" PepitoSavoir.apk --title "Pépito Savoir 1.0.${{ github.run_number }}" --notes "$NOTES" --latest

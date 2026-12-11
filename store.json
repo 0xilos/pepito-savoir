@@ -1,0 +1,15 @@
+{
+  "nom": "Pépito Savoir",
+  "accroche": "Un nouveau savoir à chaque swipe",
+  "categorie": "Culture & révisions",
+  "couleur": "#ff2d6f",
+  "icone": "www/icons/icon-192.png",
+  "apk": "PepitoSavoir.apk",
+  "description": "Un fil vertical façon réseau social, mais pour apprendre : culture générale et révisions BTS SIO SISR, avec un mini quiz pour vérifier que c'est rentré.",
+  "fonctions": [
+    "Un savoir par écran, tu swipes pour le suivant",
+    "Culture G et révisions BTS SIO SISR",
+    "Quiz rapides pour tester ta mémoire",
+    "De nouveaux savoirs à chaque mise à jour"
+  ]
+}
