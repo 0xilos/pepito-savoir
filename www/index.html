@@ -65,6 +65,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12p
 .deco::after{content:"";position:absolute;left:-40%;top:70%;width:55%;aspect-ratio:1;border-radius:50%;background:#00000026}
 .art{position:absolute;left:6%;right:6%;top:calc(env(safe-area-inset-top) + 76px);height:min(46%,calc(100% - 470px));min-height:150px;display:flex;justify-content:center;animation:fl 6s ease-in-out infinite}
 .art svg{height:100%;width:auto;max-width:100%;filter:drop-shadow(0 18px 30px #0003)}
+.art.ph{left:0;right:0;top:0;height:62%;animation:none;display:block;-webkit-mask-image:linear-gradient(#000 55%,#0000);mask-image:linear-gradient(#000 55%,#0000)}
+.art.ph img{width:100%;height:100%;object-fit:cover;display:block;background:#0003;animation:kb 18s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.08)}}
+.cr{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 74px);font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#0007;color:#fffc}
+.sheet .src{font-size:13px;color:var(--mut);margin:-6px 0 16px}.sheet .src a{color:#fff}
 @keyframes fl{50%{transform:translateY(-8px)}}
 .hero{font-weight:900;font-size:clamp(40px,12vw,64px);line-height:1;letter-spacing:-.02em;margin-bottom:8px;text-shadow:0 6px 30px #0004;overflow-wrap:anywhere}
 .cap{position:absolute;left:18px;right:84px;bottom:calc(env(safe-area-inset-bottom) + 26px)}
@@ -131,7 +136,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12p
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
   <div class="scrim" id="scrim"></div>
-  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grip"></div><h2 id="shT"></h2><p id="shP"></p><button class="close" id="shC">Compris, au suivant</button></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grip"></div><h2 id="shT"></h2><p id="shP"></p><p class="src" id="shI"></p><button class="close" id="shC">Compris, au suivant</button></div>
   <div class="sheet" id="thm" role="dialog" aria-modal="true" aria-labelledby="thT"><div class="grip"></div><h2 id="thT">Tes thèmes</h2>
   <div class="pre"><button data-p="all">Tout</button><button data-p="sisr">Mode BTS SISR</button><button data-p="gen">Culture G</button></div>
   <h4>BTS SIO SISR</h4><div class="chips" id="chS"></div><h4>Culture générale</h4><div class="chips" id="chG"></div>
@@ -158,6 +163,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12p
 <script>
 {
 let CAT={},F=[];
+window.artFail=function(img){const a=img.parentNode,card=a.closest('.card'),i=+card.dataset.i;a.className='art';a.innerHTML=window.ART?ART(F[i][0],CAT[F[i][0]].c,i):''};
 const $=id=>document.getElementById(id);
 const S={get(k,d){try{const v=localStorage.getItem('ss_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ss_'+k,JSON.stringify(v))}catch(e){}if(k==='st'||k==='cats')later()}};
 let later=()=>{};
@@ -180,7 +186,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;
 function refill(){const ids=F.map((_,i)=>i).filter(i=>i!==daily&&on(i)&&!shown.has(i)&&!queue.includes(i));queue.push(...shuffle(ids.filter(i=>review?st.seen.includes(i):!st.seen.includes(i))))}
 function endCard(){const left=F.filter((_,i)=>!st.seen.includes(i)&&!on(i)).length;return `<article class="card endc"><div class="in"><img src="icons/icon-192.png" alt=""><h2>${review?'Révision terminée !':'Tu as tout vu dans tes thèmes !'}</h2><p>${review?'Tu as revu tous les savoirs de ta sélection.':'Plus aucun nouveau savoir à découvrir ici. Bravo, tu es blindé.'}${left?` Il t’en reste ${left} à découvrir dans d’autres thèmes.`:''}</p><button class="opt" data-e="thm">Choisir d’autres thèmes</button><button class="opt" data-e="rev">${review?'Revenir aux nouveaux savoirs':'Réviser ce que j’ai déjà vu'}</button></div></article>`}
 function factCard(i,isDay){const [c,k,t,b]=F[i],cn=CAT[c].n,col=CAT[c].c,sisr=CAT[c].g==='sisr',lk=st.likes.includes(i),sv=st.saved.includes(i);
-return `<article class="card" data-i="${i}" style="--c:${col}"><div class="art">${window.ART?ART(c,col,i):''}</div>
+return `<article class="card" data-i="${i}" style="--c:${col}">${F[i][6]&&F[i][6].u?`<div class="art ph"><img src="${F[i][6].u}" alt="" loading="lazy" decoding="async" onerror="artFail(this)"><span class="cr">Wikimedia Commons</span></div>`:`<div class="art">${window.ART?ART(c,col,i):''}</div>`}
 <div class="cap"><div class="hero">${k}</div><span class="tag${isDay?' day':''}">${isDay?'Savoir du jour · ':''}${sisr?'BTS SISR · ':''}${cn}</span><h2>${t}</h2><p>${b}</p><button class="more" data-a="mo">Pourquoi ? En savoir plus</button></div>
 <div class="rail"><button class="lk${lk?' on':''}" data-a="lk" aria-label="J'aime">${ico.lk}<span>${lk?'Aimé':'J’aime'}</span></button>
 <button class="sv${sv?' on':''}" data-a="sv" aria-label="Enregistrer">${ico.sv}<span>${sv?'Gardé':'Garder'}</span></button>
@@ -197,7 +203,7 @@ function learn(el,i){el.dataset.done=1;if(!seenSession.includes(i))seenSession.p
 if(st.today===10)toast('Objectif du jour atteint ! Continue, ton cerveau adore ça');else if(st.today%5===0)toast(st.today+' choses apprises aujourd’hui')}
 function hud(){$('kS').textContent=st.streak;$('kT').textContent=st.today;$('kV').textContent=st.seen.length;$('kQ').textContent=st.quizOK;$('streak').textContent=st.streak;$('today').textContent=st.today;$('bar').style.width=Math.min(100,st.today*10)+'%'}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
-function openSheet(i){$('shT').textContent=F[i][2];$('shP').textContent=F[i][4];$('sheet').classList.add('open');$('scrim').classList.add('open');$('shC').focus({preventScroll:true})}
+function openSheet(i){$('shT').textContent=F[i][2];$('shP').textContent=F[i][4];const im=F[i][6],si=$('shI');si.textContent='';if(im&&im.u){si.append('Image : ');const a=document.createElement('a');a.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(im.f);a.target='_blank';a.rel='noopener';a.textContent=im.f.replace(/_/g,' ').replace(/\.[a-z]+$/i,'');si.append(a,' — Wikimedia Commons (voir licence)')}$('sheet').classList.add('open');$('scrim').classList.add('open');$('shC').focus({preventScroll:true})}
 function closeSheet(){$('sheet').classList.remove('open');$('scrim').classList.remove('open')}
 $('shC').onclick=closeSheet;$('scrim').onclick=()=>{closeSheet();closeThm();closeProf()};
 function closeThm(){if(!$('thm').classList.contains('open'))return;$('thm').classList.remove('open');$('scrim').classList.remove('open');S.set('cats',sel);pickDaily();show('feed')}
