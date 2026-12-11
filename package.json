@@ -1,0 +1,1 @@
+{"name":"pepito-savoir","version":"1.0.0","private":true,"scripts":{"sync":"cap sync android"},"dependencies":{"@capacitor/android":"^6.2.4","@capacitor/cli":"^6.2.4","@capacitor/core":"^6.2.4"}}

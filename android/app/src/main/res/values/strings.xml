@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pépito Savoir</string>
+    <string name="title_activity_main">Pépito Savoir</string>
+    <string name="package_name">info.pepito.savoir</string>
+    <string name="custom_url_scheme">info.pepito.savoir</string>
+</resources>
