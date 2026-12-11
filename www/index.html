@@ -90,6 +90,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12p
 .opt.good{background:var(--ok);border-color:var(--ok)}
 .opt.bad{background:#7f1d1d;border-color:#ef4444}
 .fb{min-height:48px;font-weight:700;color:var(--mut)}
+.endc{background:linear-gradient(160deg,#ff2d6f,#3b2bb8)}.endc .in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:90px 22px calc(env(safe-area-inset-bottom) + 40px)}
+.endc img{width:88px;height:88px;border-radius:50%;margin-bottom:16px;border:3px solid #fff}.endc h2{font-size:30px;line-height:1.1;margin:0 0 10px}.endc p{margin:0 0 22px;font-weight:500}
 .empty{height:100%;display:grid;place-items:center;text-align:center;padding:40px;color:var(--mut)}
 .empty b{display:block;font-size:22px;color:#fff;margin-bottom:6px}
 .sheet{position:absolute;z-index:9;left:0;right:0;bottom:0;max-height:70%;overflow:auto;background:#141418;border-radius:22px 22px 0 0;padding:14px 22px calc(env(safe-area-inset-bottom) + 26px);transform:translateY(105%);transition:transform .3s}
@@ -168,9 +170,11 @@ cp:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d=
 const feed=$('feed');let tab='feed',queue=[],sinceQuiz=0,seenSession=[];
 let sel=S.get('cats',null),daily=0;
 const on=i=>!sel||sel.includes(F[i][0]);
-function pickDaily(){const ids=F.map((_,i)=>i).filter(on);let h=0;for(const c of tk)h=(h*31+c.charCodeAt(0))>>>0;daily=ids.length?ids[h%ids.length]:0}
+function pickDaily(){if(st.dk===tk&&F[st.dId]&&on(st.dId)){daily=st.dId;return}const ids=F.map((_,i)=>i).filter(i=>on(i)&&!st.seen.includes(i));let h=0;for(const c of tk)h=(h*31+c.charCodeAt(0))>>>0;daily=ids.length?ids[h%ids.length]:-1;st.dk=tk;st.dId=daily;try{localStorage.setItem('ss_st',JSON.stringify(st))}catch(e){}}
+let review=false,ended=false,shown=new Set();
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-function refill(){const ids=F.map((_,i)=>i).filter(i=>i!==daily&&on(i));const fresh=shuffle(ids.filter(i=>!st.seen.includes(i))),old=shuffle(ids.filter(i=>st.seen.includes(i)));queue.push(...fresh,...old)}
+function refill(){const ids=F.map((_,i)=>i).filter(i=>i!==daily&&on(i)&&!shown.has(i)&&!queue.includes(i));queue.push(...shuffle(ids.filter(i=>review?st.seen.includes(i):!st.seen.includes(i))))}
+function endCard(){const left=F.filter((_,i)=>!st.seen.includes(i)&&!on(i)).length;return `<article class="card endc"><div class="in"><img src="icons/icon-192.png" alt=""><h2>${review?'Révision terminée !':'Tu as tout vu dans tes thèmes !'}</h2><p>${review?'Tu as revu tous les savoirs de ta sélection.':'Plus aucun nouveau savoir à découvrir ici. Bravo, tu es blindé.'}${left?` Il t’en reste ${left} à découvrir dans d’autres thèmes.`:''}</p><button class="opt" data-e="thm">Choisir d’autres thèmes</button><button class="opt" data-e="rev">${review?'Revenir aux nouveaux savoirs':'Réviser ce que j’ai déjà vu'}</button></div></article>`}
 function factCard(i,isDay){const [c,k,t,b]=F[i],cn=CAT[c].n,col=CAT[c].c,sisr=CAT[c].g==='sisr',lk=st.likes.includes(i),sv=st.saved.includes(i);
 return `<article class="card" data-i="${i}" style="--c:${col}"><div class="deco"></div><div class="hero">${k}</div>
 <div class="cap"><span class="tag${isDay?' day':''}">${isDay?'Savoir du jour · ':''}${sisr?'BTS SISR · ':''}${cn}</span><h2>${t}</h2><p>${b}</p><button class="more" data-a="mo">Pourquoi ? En savoir plus</button></div>
@@ -180,10 +184,10 @@ return `<article class="card" data-i="${i}" style="--c:${col}"><div class="deco"
 <button data-a="cp" aria-label="Copier pour partager">${ico.cp}<span>Partager</span></button></div></article>`}
 function quizCard(){const pool=seenSession.filter(i=>F[i][5]&&on(i));if(!pool.length)return '';const i=pool[Math.random()*pool.length|0],[q,...o]=F[i][5];
 const opts=shuffle(o.map((t,j)=>({t,g:j===0})));return `<article class="card quiz" data-q="${i}"><div class="in"><h3>Mini-quiz · ${st.quizOK} bonnes réponses au total</h3><h2>${q}</h2>${opts.map(x=>`<button class="opt" data-g="${x.g?1:0}">${x.t}</button>`).join('')}<div class="fb"></div></div></article>`}
-function more(n){let h='';for(let k=0;k<n;k++){if(sinceQuiz>=5&&seenSession.some(i=>F[i][5])){h+=quizCard();sinceQuiz=0;continue}if(!queue.length)refill();h+=factCard(queue.shift(),false);sinceQuiz++}feed.insertAdjacentHTML('beforeend',h);watch()}
+function more(n){if(ended)return;let h='';for(let k=0;k<n;k++){if(sinceQuiz>=5&&seenSession.some(i=>F[i][5])){h+=quizCard();sinceQuiz=0;continue}if(!queue.length)refill();if(!queue.length){h+=endCard();ended=true;break}{const q=queue.shift();shown.add(q);h+=factCard(q,false)}sinceQuiz++}feed.insertAdjacentHTML('beforeend',h);watch()}
 const timers=new Map();
 const io=new IntersectionObserver(es=>{for(const e of es){const el=e.target,i=+el.dataset.i;if(e.isIntersecting&&e.intersectionRatio>.6){if(tab==='feed'){let n=0,x=el;while(x=x.nextElementSibling)n++;if(n<3)more(8)}
-if(el.dataset.i!=null&&!el.dataset.done)timers.set(el,setTimeout(()=>learn(el,i),1500))}else{clearTimeout(timers.get(el))}}},{root:feed,threshold:[0,.6,1]});
+if(el.dataset.i!=null&&!el.dataset.done)timers.set(el,setTimeout(()=>learn(el,i),1000))}else{clearTimeout(timers.get(el))}}},{root:feed,threshold:[0,.6,1]});
 function watch(){feed.querySelectorAll('.card:not([data-w])').forEach(c=>{c.dataset.w=1;io.observe(c)})}
 function learn(el,i){el.dataset.done=1;if(!seenSession.includes(i))seenSession.push(i);if(!st.seen.includes(i))st.seen.push(i);st.today++;S.set('st',st);hud();
 if(st.today===10)toast('Objectif du jour atteint ! Continue, ton cerveau adore ça');else if(st.today%5===0)toast(st.today+' choses apprises aujourd’hui')}
@@ -195,7 +199,7 @@ $('shC').onclick=closeSheet;$('scrim').onclick=()=>{closeSheet();closeThm();clos
 function closeThm(){if(!$('thm').classList.contains('open'))return;$('thm').classList.remove('open');$('scrim').classList.remove('open');S.set('cats',sel);pickDaily();show('feed')}
 function buildThemes(){const chip=k=>`<button data-k="${k}" style="--c:${CAT[k].c}" aria-pressed="${!sel||sel.includes(k)}">${CAT[k].n}</button>`,ks=Object.keys(CAT);
 $('chS').innerHTML=ks.filter(k=>CAT[k].g==='sisr').map(chip).join('');$('chG').innerHTML=ks.filter(k=>CAT[k].g!=='sisr').map(chip).join('');
-const n=F.filter((_,i)=>on(i)).length;$('thN').textContent=n+' savoirs dans ta sélection';}
+const n=F.filter((_,i)=>on(i)).length,nw=F.filter((_,i)=>on(i)&&!st.seen.includes(i)).length;$('thN').textContent=nw+' nouveaux savoirs à découvrir sur '+n+' dans ta sélection';}
 $('tThm').onclick=()=>{buildThemes();$('thm').classList.add('open');$('scrim').classList.add('open');$('thC').focus({preventScroll:true})};
 $('thC').onclick=closeThm;
 $('thm').addEventListener('click',e=>{const ks=Object.keys(CAT),p=e.target.closest('[data-p]'),c=e.target.closest('[data-k]');
@@ -205,6 +209,7 @@ else return;buildThemes()});
 function toggle(list,i,btn,on,off){const a=st[list],p=a.indexOf(i);p<0?a.push(i):a.splice(p,1);S.set('st',st);const is=p<0;btn.classList.toggle('on',is);btn.querySelector('span').textContent=is?on:off;return is}
 function heart(card,x,y){const r=card.getBoundingClientRect(),h=document.createElement('div');h.className='pop';h.style.left=(x-r.left)+'px';h.style.top=(y-r.top)+'px';h.innerHTML=ico.lk.replace('fill="none" stroke="#fff"','fill="#ff2d6f" stroke="#ff2d6f"');card.appendChild(h);setTimeout(()=>h.remove(),800)}
 feed.addEventListener('click',e=>{const card=e.target.closest('.card');if(!card)return;
+const eb=e.target.closest('[data-e]');if(eb){if(eb.dataset.e==='thm')$('tThm').click();else{review=!review;toast(review?'Mode révision : tes savoirs déjà vus':'Retour aux nouveaux savoirs');show('feed')}return}
 const o=e.target.closest('.opt');if(o){const box=card.querySelector('.in');if(box.dataset.done)return;box.dataset.done=1;const g=o.dataset.g==='1';
 box.querySelectorAll('.opt').forEach(b=>{if(b.dataset.g==='1')b.classList.add('good')});if(!g)o.classList.add('bad');else{st.quizOK++;S.set('st',st)}
 box.querySelector('.fb').textContent=g?'Bien joué ! Swipe pour la suite.':'Raté, mais maintenant tu le retiendras. Swipe pour la suite.';return}
@@ -216,7 +221,7 @@ else if(a==='cp'){const t='Le savais-tu ? '+F[i][2]+' : '+F[i][3];try{navigator.
 let last=0;feed.addEventListener('dblclick',e=>{const card=e.target.closest('.card[data-i]');if(!card||e.target.closest('button'))return;const b=card.querySelector('.lk');if(!b.classList.contains('on'))toggle('likes',+card.dataset.i,b,'Aimé','J’aime');heart(card,e.clientX,e.clientY)});
 feed.addEventListener('touchend',e=>{const t=Date.now();if(t-last<300&&!e.target.closest('button')){const card=e.target.closest('.card[data-i]');if(card){const b=card.querySelector('.lk');if(!b.classList.contains('on'))toggle('likes',+card.dataset.i,b,'Aimé','J’aime');const p=e.changedTouches[0];heart(card,p.clientX,p.clientY)}}last=t});
 function show(t){tab=t;$('tFeed').setAttribute('aria-selected',t==='feed');$('tSaved').setAttribute('aria-selected',t==='saved');feed.innerHTML='';feed.scrollTop=0;
-if(t==='feed'){queue=[];sinceQuiz=0;feed.innerHTML=factCard(daily,true);more(8)}
+if(t==='feed'){queue=[];sinceQuiz=0;ended=false;shown=new Set();feed.innerHTML=(!review&&daily>=0&&!st.seen.includes(daily))?factCard(daily,true):'';more(8)}
 else{feed.innerHTML=st.saved.length?st.saved.slice().reverse().map(i=>factCard(i,false)).join(''):'<div class="empty"><div><b>Rien d’enregistré pour l’instant</b>Touche le marque-page sur un savoir pour le retrouver ici.</div></div>';watch()}}
 $('tFeed').onclick=()=>show('feed');$('tSaved').onclick=()=>show('saved');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeThm();closeProf()}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();feed.scrollBy({top:(e.key==='ArrowDown'?1:-1)*feed.clientHeight,behavior:'smooth'})}});
