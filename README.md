@@ -18,3 +18,12 @@ Sinon :
 ## Ajouter des savoirs
 Modifie `www/facts.json`, pousse : GitHub recompile l'APK.
 Format d'un savoir : `["code_theme","chiffre-choc","Titre","Texte","Détail",["Question","Bonne réponse","Fausse","Fausse"]]` (quiz ou `null`).
+
+## Comptes et sauvegarde de la progression
+Les comptes utilisent Supabase (gratuit). Une seule fois :
+1. Crée un projet sur https://supabase.com.
+2. SQL Editor → colle le contenu de `supabase.sql` → Run.
+3. Authentication → Sign In / Providers → Email : désactive « Confirm email » (plus simple sur mobile).
+4. Project Settings → API : copie la Project URL et la clé `anon` public dans `www/config.js`, puis pousse.
+
+Synchronisé : série, savoirs vus, favoris, likes, quiz réussis, thèmes choisis. Sans compte, tout reste sur le téléphone.
