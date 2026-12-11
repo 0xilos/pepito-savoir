@@ -102,7 +102,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12p
 .endc img{width:88px;height:88px;border-radius:50%;margin-bottom:16px;border:3px solid #fff}.endc h2{font-size:30px;line-height:1.1;margin:0 0 10px}.endc p{margin:0 0 22px;font-weight:500}
 .empty{height:100%;display:grid;place-items:center;text-align:center;padding:40px;color:var(--mut)}
 .empty b{display:block;font-size:22px;color:#fff;margin-bottom:6px}
-.sheet{position:absolute;z-index:9;left:0;right:0;bottom:0;max-height:70%;overflow:auto;background:#141418;border-radius:22px 22px 0 0;padding:14px 22px calc(env(safe-area-inset-bottom) + 26px);transform:translateY(105%);transition:transform .3s}
+.sheet{position:absolute;z-index:9;left:0;right:0;bottom:0;max-height:88%;overflow:auto;background:#141418;border-radius:22px 22px 0 0;padding:14px 22px calc(env(safe-area-inset-bottom) + 26px);transform:translateY(105%);transition:transform .3s}
 .sheet.open{transform:none}
 .sheet .grip{width:42px;height:5px;border-radius:5px;background:#fff4;margin:0 auto 14px}
 .sheet h2{margin:0 0 10px;font-size:22px;line-height:1.15}
@@ -113,7 +113,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12p
 .tabs{gap:12px}.tabs button{font-size:15px;white-space:nowrap}.chip{min-width:0;white-space:nowrap}
 .pre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .pre button{min-height:44px;padding:0 14px;border-radius:99px;background:var(--acc);font-weight:800;font-size:15px}
-.sheet h4{margin:14px 0 8px;font-size:14px;color:var(--mut)}
+#shD h4{margin:18px 0 8px;font-size:13px;letter-spacing:.02em;color:var(--acc)}#shD p{margin:0 0 12px}#shD .ret{background:#ffffff10;border-left:3px solid var(--acc);border-radius:10px;padding:10px 12px;margin:16px 0;color:#fff;font-weight:600}.sheet h4{margin:14px 0 8px;font-size:14px;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:40px;padding:0 12px;border-radius:99px;border:2px solid #ffffff33;font-weight:700;font-size:14px;color:var(--mut)}
 .chips button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
@@ -136,7 +136,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12p
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
   <div class="scrim" id="scrim"></div>
-  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grip"></div><h2 id="shT"></h2><p id="shP"></p><p class="src" id="shI"></p><button class="close" id="shC">Compris, au suivant</button></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grip"></div><h2 id="shT"></h2><p id="shP"></p><div id="shD"></div><p class="src" id="shI"></p><button class="close" id="shC">Compris, au suivant</button></div>
   <div class="sheet" id="thm" role="dialog" aria-modal="true" aria-labelledby="thT"><div class="grip"></div><h2 id="thT">Tes thèmes</h2>
   <div class="pre"><button data-p="all">Tout</button><button data-p="sisr">Mode BTS SISR</button><button data-p="gen">Culture G</button></div>
   <h4>BTS SIO SISR</h4><div class="chips" id="chS"></div><h4>Culture générale</h4><div class="chips" id="chG"></div>
@@ -203,7 +203,9 @@ function learn(el,i){el.dataset.done=1;if(!seenSession.includes(i))seenSession.p
 if(st.today===10)toast('Objectif du jour atteint ! Continue, ton cerveau adore ça');else if(st.today%5===0)toast(st.today+' choses apprises aujourd’hui')}
 function hud(){$('kS').textContent=st.streak;$('kT').textContent=st.today;$('kV').textContent=st.seen.length;$('kQ').textContent=st.quizOK;$('streak').textContent=st.streak;$('today').textContent=st.today;$('bar').style.width=Math.min(100,st.today*10)+'%'}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
-function openSheet(i){$('shT').textContent=F[i][2];$('shP').textContent=F[i][4];const im=F[i][6],si=$('shI');si.textContent='';if(im&&im.u){si.append('Image : ');const a=document.createElement('a');a.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(im.f);a.target='_blank';a.rel='noopener';a.textContent=im.f.replace(/_/g,' ').replace(/\.[a-z]+$/i,'');si.append(a,' — Wikimedia Commons (voir licence)')}$('sheet').classList.add('open');$('scrim').classList.add('open');$('shC').focus({preventScroll:true})}
+let DET=null;function loadDet(){if(DET)return Promise.resolve(DET);return fetch('details.json').then(r=>r.ok?r.json():{}).then(d=>DET=d).catch(()=>({}))}
+function fillDet(i){const box=$('shD');box.textContent='';const d=DET&&DET[F[i][2]];if(!d)return;const add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;box.append(e)};add('h4','Pour bien comprendre');(d.p||[]).forEach(x=>add('p',x));if(d.ex){add('h4','Exemple');add('p',d.ex)}if(d.r)add('p','À retenir : '+d.r,'ret')}
+function openSheet(i){$('shT').textContent=F[i][2];$('shP').textContent=F[i][4];fillDet(i);if(!DET)loadDet().then(()=>{if($('shT').textContent===F[i][2])fillDet(i)});const im=F[i][6],si=$('shI');si.textContent='';if(im&&im.u){si.append('Image : ');const a=document.createElement('a');a.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(im.f);a.target='_blank';a.rel='noopener';a.textContent=im.f.replace(/_/g,' ').replace(/\.[a-z]+$/i,'');si.append(a,' — Wikimedia Commons (voir licence)')}$('sheet').classList.add('open');$('scrim').classList.add('open');$('shC').focus({preventScroll:true})}
 function closeSheet(){$('sheet').classList.remove('open');$('scrim').classList.remove('open')}
 $('shC').onclick=closeSheet;$('scrim').onclick=()=>{closeSheet();closeThm();closeProf()};
 function closeThm(){if(!$('thm').classList.contains('open'))return;$('thm').classList.remove('open');$('scrim').classList.remove('open');S.set('cats',sel);pickDaily();show('feed')}
