@@ -26,6 +26,8 @@ jobs:
           java-version: 21
       - name: Installer les dépendances
         run: npm ci
+      - name: Écrire le numéro de version dans l'appli
+        run: echo "window.APP_VERSION='1.0.${{ github.run_number }}';" > www/version.js
       - name: Copier l'appli web dans Android
         run: npx cap sync android
       - name: Compiler et signer l'APK
